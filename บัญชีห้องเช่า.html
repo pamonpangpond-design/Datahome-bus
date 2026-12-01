@@ -1,0 +1,978 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>บัญชีห้องเช่า</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@600;700&family=Sarabun:wght@400;600;700&display=swap">
+<style>
+/* Layout: sticky month header, one scrolling column, fixed bottom tab bar; forms open as bottom sheets. */
+:root{
+  --bg:#FAF8FD; --surface:#FFFFFF; --surface2:#F1ECF8; --fg:#1E1233; --muted:#6A5F80; --line:#E4DCF0;
+  --accent:#5B2FA8; --accent-fg:#FFFFFF; --accent-soft:#EFE6FB; --gold:#B88A1E; --hero1:#3A1B78; --hero2:#6B3FB8;
+  --ok:#17803F; --okbg:#DDF3E5; --warn:#A3480F; --warnbg:#FDE4D3; --bad:#BC2F2F; --badbg:#FBE0DE;
+  --display:'Noto Sans Thai','Sarabun',system-ui,sans-serif;
+  --body:'Sarabun','Noto Sans Thai',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#130D1F; --surface:#1E1530; --surface2:#291D40; --fg:#F1EBFA; --muted:#AFA2C9; --line:#3A2C57;
+    --accent:#C4A3FF; --accent-fg:#1A0E33; --accent-soft:#3A2766; --gold:#E3B955; --hero1:#2E1760; --hero2:#5A3499;
+    --ok:#6FD9A0; --okbg:#173A2A; --warn:#FFA867; --warnbg:#45290F; --bad:#FF9C8A; --badbg:#441F19;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#130D1F; --surface:#1E1530; --surface2:#291D40; --fg:#F1EBFA; --muted:#AFA2C9; --line:#3A2C57;
+  --accent:#C4A3FF; --accent-fg:#1A0E33; --accent-soft:#3A2766; --gold:#E3B955; --hero1:#2E1760; --hero2:#5A3499;
+  --ok:#6FD9A0; --okbg:#173A2A; --warn:#FFA867; --warnbg:#45290F; --bad:#FF9C8A; --badbg:#441F19;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg); color:var(--fg); font-family:var(--body); font-size:16px; line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 104px; -webkit-text-size-adjust:100%;
+}
+body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px); z-index:10; background:var(--bg)}
+button,input,select,textarea{font:inherit; color:inherit}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.wrap{max-width:720px; margin:0 auto}
+.topbar{position:sticky; top:env(safe-area-inset-top,0px); z-index:9; background:var(--bg); padding:12px 0 10px}
+.brand{display:flex; align-items:center; gap:8px; font-family:var(--display); font-weight:700; font-size:15px; color:var(--gold); margin:0 0 6px}
+.brand svg{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.monthbar{display:flex; align-items:center; gap:8px}
+.monthbar h1{flex:1; margin:0; font-family:var(--display); font-weight:700; font-size:26px; line-height:1.25; text-wrap:balance}
+.iconbtn{width:44px; height:44px; border-radius:50%; border:1px solid var(--line); background:var(--surface); font-size:22px; line-height:1; cursor:pointer; display:grid; place-items:center}
+.pill{border:1px solid var(--line); background:var(--surface); border-radius:99px; padding:6px 12px; font-size:14px; cursor:pointer; min-height:36px}
+main{display:flex; flex-direction:column; gap:20px; padding-top:8px}
+h2{font-family:var(--display); font-weight:700; font-size:18px; margin:0 0 8px}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:16px; min-width:0; box-shadow:0 1px 2px rgba(50,25,90,.05),0 8px 20px rgba(50,25,90,.07)}
+.net{display:flex; flex-direction:column; gap:2px}
+.net .lbl{color:var(--muted); font-size:14px}
+.net .big{font-family:var(--display); font-weight:700; font-size:38px; line-height:1.2; font-variant-numeric:tabular-nums}
+.net .big.neg{color:var(--bad)}
+.trio{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:14px; border-top:1px solid var(--line)}
+.trio div{padding:12px 8px 0 0; min-width:0}
+.trio div+div{padding-left:12px; border-left:1px solid var(--line)}
+.trio .lbl{color:var(--muted); font-size:13px}
+.trio .val{font-weight:700; font-size:18px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere}
+.list{display:flex; flex-direction:column; background:var(--surface); border:1px solid var(--line); border-radius:16px; overflow:hidden; box-shadow:0 1px 2px rgba(50,25,90,.05),0 8px 20px rgba(50,25,90,.07)}
+.row{display:flex; align-items:center; gap:12px; padding:12px 14px; min-height:64px; background:none; border:0; border-top:1px solid var(--line); text-align:left; width:100%; cursor:pointer}
+.list>.row:first-child{border-top:0}
+.row .main{flex:1; min-width:0}
+.row .t{font-weight:600; overflow-wrap:anywhere}
+.row .s{color:var(--muted); font-size:14px; overflow-wrap:anywhere}
+.row .amt{font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap}
+.row .side{display:flex; flex-direction:column; align-items:flex-end; gap:4px}
+.chip{display:inline-block; font-size:12.5px; font-weight:600; padding:2px 9px; border-radius:99px; background:var(--surface2); color:var(--muted); white-space:nowrap}
+.chip.ok{background:var(--okbg); color:var(--ok)}
+.chip.warn{background:var(--warnbg); color:var(--warn)}
+.chip.bad{background:var(--badbg); color:var(--bad)}
+.btn{border:0; border-radius:12px; background:var(--accent); color:var(--accent-fg); font-weight:700; padding:11px 16px; min-height:44px; cursor:pointer; box-shadow:0 2px 8px rgba(91,47,168,.3)}
+.btn.ghost{background:transparent; color:var(--fg); border:1px solid var(--line); box-shadow:none}
+.btn.danger{background:transparent; color:var(--bad); border:1px solid var(--line); box-shadow:none}
+.btn.small{min-height:36px; padding:6px 12px; font-size:14px}
+.btn[disabled]{opacity:.5; cursor:default}
+.btnrow{display:flex; flex-wrap:wrap; gap:10px}
+.btnrow>.btn{flex:1 1 140px}
+.chips{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.chips .pill[aria-pressed="true"]{background:var(--accent); color:var(--accent-fg); border-color:var(--accent)}
+.empty{text-align:center; padding:28px 16px; display:flex; flex-direction:column; gap:12px; align-items:center}
+.empty p{margin:0; color:var(--muted); max-width:34ch}
+.banner{background:var(--warnbg); color:var(--warn); border-radius:10px; padding:10px 14px; font-size:14.5px}
+.kv{display:grid; grid-template-columns:auto 1fr; gap:4px 14px; font-size:15px}
+.kv dt{color:var(--muted)} .kv dd{margin:0; overflow-wrap:anywhere}
+nav.tabs{
+  position:fixed; left:0; right:0; bottom:0; z-index:30; background:var(--surface); border-top:1px solid var(--line);
+  padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));
+}
+nav.tabs .in{max-width:720px; margin:0 auto; display:grid; grid-template-columns:repeat(4,1fr); gap:4px}
+nav.tabs button{background:none; border:0; border-radius:10px; padding:6px 2px; min-height:52px; display:flex; flex-direction:column; align-items:center; gap:2px; font-size:12.5px; font-weight:600; color:var(--muted); cursor:pointer}
+nav.tabs button[aria-current="page"]{color:var(--accent); background:var(--accent-soft)}
+nav.tabs svg{width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+.scrim{position:fixed; inset:0; background:rgba(8,18,17,.55); z-index:40}
+.sheet{
+  position:fixed; left:0; right:0; bottom:0; z-index:41; max-width:720px; margin:0 auto; background:var(--surface);
+  border-radius:18px 18px 0 0; max-height:92vh; overflow:auto; overscroll-behavior:contain;
+  padding:18px max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+}
+.sheet h3{font-family:var(--display); font-weight:700; font-size:20px; margin:0 0 14px}
+.sheet .head{display:flex; align-items:flex-start; gap:10px; justify-content:space-between}
+.form{display:flex; flex-direction:column; gap:14px}
+.f{display:flex; flex-direction:column; gap:4px; min-width:0}
+.f label,.f .lab{font-size:14px; font-weight:600; color:var(--muted)}
+.f input,.f select,.f textarea{width:100%; min-width:0; border:1px solid var(--line); background:var(--bg); border-radius:10px; padding:10px 12px; font-size:16px; min-height:44px}
+.f textarea{min-height:88px; resize:vertical}
+.f .hint{font-size:13px; color:var(--muted)}
+.grid2{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px}
+.grid3{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px}
+.group{border:1px solid var(--line); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:12px}
+.group>.gt{font-weight:700; font-size:15px; display:flex; justify-content:space-between; gap:8px}
+.total{display:flex; justify-content:space-between; align-items:baseline; background:var(--accent-soft); border-radius:12px; padding:12px 14px}
+.total b{font-family:var(--display); font-size:26px; font-variant-numeric:tabular-nums}
+.check{display:flex; align-items:center; gap:10px; min-height:44px; font-size:16px; font-weight:600; color:var(--fg)}
+.check input{width:22px; height:22px; min-height:0; accent-color:var(--accent)}
+.invoice{width:100%; height:auto; display:block; border:1px solid var(--line); border-radius:6px; background:#fff}
+.toast{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(84px + env(safe-area-inset-bottom,0px)); z-index:50; background:var(--fg); color:var(--bg); border-radius:10px; padding:10px 16px; font-size:14.5px; max-width:calc(100vw - 32px); text-align:center}
+.muted{color:var(--muted)}
+.row:hover{background:var(--surface2)}
+.hero{background:linear-gradient(135deg,var(--hero1),var(--hero2)); color:#fff; border:0}
+.hero .net .lbl,.hero .trio .lbl{color:rgba(255,255,255,.78)}
+.hero .trio{border-top-color:rgba(255,255,255,.25)}
+.hero .trio div+div{border-left-color:rgba(255,255,255,.25)}
+.hero .net .big{color:#F0CF7A}
+.hero .net .big.neg{color:#FFC9C0}
+@media (min-width:560px){ .monthbar h1{font-size:30px} }
+@media (prefers-reduced-motion: no-preference){ .sheet{animation:up .18s ease-out} @keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}} }
+</style>
+
+<div class="wrap">
+  <header class="topbar">
+    <p class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></svg>บัญชีห้องเช่า</p>
+    <div class="monthbar" id="monthbar"></div>
+  </header>
+  <main id="app"></main>
+</div>
+<nav class="tabs" aria-label="เมนูหลัก"><div class="in" id="tabs"></div></nav>
+<div id="layer"></div>
+<div id="toast" class="toast" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script>
+(function(){
+'use strict';
+var TH_M=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+var TH_S=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+var CATS=['ซ่อมแซม','ตกแต่ง','อุปกรณ์/ของใช้','ทำความสะอาด','อื่นๆ'];
+var TABS=[
+  {id:'home',label:'ภาพรวม',icon:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>'},
+  {id:'bills',label:'ค่าห้อง',icon:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>'},
+  {id:'expenses',label:'รายจ่าย',icon:'<path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"/>'},
+  {id:'setup',label:'ห้อง/ตั้งค่า',icon:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'}
+];
+var FONT='Sarabun, "Noto Sans Thai", "Leelawadee UI", Tahoma, sans-serif';
+
+var S={db:null,rooms:[],bills:{},expenses:[],profile:{},tab:'home',month:curMonth(),scope:'month',roomFilter:'all',loaded:{},slow:false,canWrite:true,noDb:false};
+
+/* ---------- helpers ---------- */
+function el(tag,props){
+  var e=document.createElement(tag);
+  if(props){for(var k in props){var v=props[k];
+    if(v==null||v===false)continue;
+    if(k==='class')e.className=v;
+    else if(k==='text')e.textContent=v;
+    else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),v);
+    else if(k==='value'||k==='checked'||k==='disabled'||k==='selected')e[k]=v;
+    else e.setAttribute(k,v===true?'':v);
+  }}
+  for(var i=2;i<arguments.length;i++)add(e,arguments[i]);
+  return e;
+}
+function add(e,kid){
+  if(kid==null||kid===false)return;
+  if(Array.isArray(kid)){kid.forEach(function(x){add(e,x);});return;}
+  e.append(kid.nodeType?kid:document.createTextNode(String(kid)));
+}
+function pad(n){return n<10?'0'+n:''+n;}
+function curMonth(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1);}
+function todayISO(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function shiftMonth(m,delta){var p=m.split('-');var d=new Date(+p[0],+p[1]-1+delta,1);return d.getFullYear()+'-'+pad(d.getMonth()+1);}
+function monthLabel(m){var p=m.split('-');return TH_M[+p[1]-1]+' '+(+p[0]+543);}
+function dateTH(iso){if(!iso)return '-';var p=iso.split('-');return (+p[2])+' '+TH_S[+p[1]-1]+' '+(+p[0]+543);}
+var nf0=new Intl.NumberFormat('th-TH',{maximumFractionDigits:2});
+var nf2=new Intl.NumberFormat('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+function baht(n){return '฿'+nf0.format(n||0);}
+function num(v){var n=parseFloat(v);return isFinite(n)?n:0;}
+function optNum(v){return v===''||v==null?'':num(v);}
+function round2(n){return Math.round(n*100)/100;}
+function activeRooms(){return S.rooms.filter(function(r){return r.active!==false;});}
+function roomById(id){return S.rooms.find(function(r){return r.id===id;});}
+function roomName(id){if(id==='common'||!id)return 'ส่วนกลาง';var r=roomById(id);return r?r.name:'ห้องที่ลบแล้ว';}
+function billId(roomId,month){return roomId+'_'+month;}
+
+function calc(b){
+  var hasE=b.eCurr!==''&&b.eCurr!=null, hasW=b.wCurr!==''&&b.wCurr!=null;
+  var eU=hasE?Math.max(0,num(b.eCurr)-num(b.ePrev)):0;
+  var wU=hasW?Math.max(0,num(b.wCurr)-num(b.wPrev)):0;
+  var elec=round2(eU*num(b.eRate)), water=round2(wU*num(b.wRate));
+  var rent=num(b.rent), other=num(b.other);
+  return {hasE:hasE,hasW:hasW,eU:eU,wU:wU,elec:elec,water:water,rent:rent,other:other,total:round2(rent+elec+water+other)};
+}
+function billStatus(b){
+  if(!b)return {k:'none',label:'ยังไม่ออกบิล',cls:''};
+  if(b.paid)return {k:'paid',label:'ชำระแล้ว',cls:'ok'};
+  if(b.dueDate&&b.dueDate<todayISO())return {k:'late',label:'เกินกำหนด',cls:'bad'};
+  return {k:'due',label:'รอชำระ',cls:'warn'};
+}
+
+/* Thai baht in words */
+function bahtText(n){
+  n=Math.round((+n||0)*100)/100;
+  if(n===0)return 'ศูนย์บาทถ้วน';
+  var D=['ศูนย์','หนึ่ง','สอง','สาม','สี่','ห้า','หก','เจ็ด','แปด','เก้า'];
+  var P=['','สิบ','ร้อย','พัน','หมื่น','แสน'];
+  function conv(s){
+    var out='',len=s.length;
+    for(var i=0;i<len;i++){
+      var d=+s[i],p=len-i-1;
+      if(d===0)continue;
+      if(p===0&&d===1&&len>1)out+='เอ็ด';
+      else if(p===1&&d===2)out+='ยี่สิบ';
+      else if(p===1&&d===1)out+='สิบ';
+      else out+=D[d]+P[p];
+    }
+    return out;
+  }
+  function big(s){
+    s=s.replace(/^0+/,'');
+    if(!s)return '';
+    if(s.length<=6)return conv(s);
+    var head=s.slice(0,s.length-6),tail=s.slice(-6);
+    return big(head)+'ล้าน'+(/^0+$/.test(tail)?'':conv(tail));
+  }
+  var parts=n.toFixed(2).split('.');
+  var out=big(parts[0]);
+  out=(out||'ศูนย์')+'บาท';
+  var st=+parts[1];
+  if(st===0)return out+'ถ้วน';
+  return out+(st<10?D[st]:conv(parts[1]))+'สตางค์';
+}
+
+/* ---------- toast & sheets ---------- */
+var toastT;
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true;},3200);}
+function closeSheet(){document.getElementById('layer').replaceChildren();}
+function openSheet(title,body){
+  var layer=document.getElementById('layer');
+  var sheet=el('div',{class:'sheet',role:'dialog','aria-modal':'true','aria-label':title},
+    el('div',{class:'head'},el('h3',{text:title}),el('button',{class:'iconbtn',type:'button','aria-label':'ปิด',onclick:closeSheet,text:'×'})),
+    body);
+  layer.replaceChildren(el('div',{class:'scrim',onclick:closeSheet}),sheet);
+  return sheet;
+}
+function confirmSheet(title,msg,okLabel,onOk){
+  openSheet(title,el('div',{class:'form'},
+    el('p',{class:'muted',text:msg,style:'margin:0'}),
+    el('div',{class:'btnrow'},
+      el('button',{class:'btn ghost',type:'button',onclick:closeSheet,text:'ยกเลิก'}),
+      el('button',{class:'btn',type:'button',onclick:function(){closeSheet();onOk();},text:okLabel}))));
+}
+function errText(e){
+  var c=e&&e.code;
+  if(c==='quota_exceeded')return 'พื้นที่เก็บข้อมูลเต็ม';
+  if(c==='invalid_argument')return 'ไม่มีสิทธิ์แก้ไขข้อมูลในมุมมองนี้';
+  if(c==='unavailable')return 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง';
+  return 'บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง';
+}
+function guardWrite(){
+  if(!S.db){toast('ยังเชื่อมต่อฐานข้อมูลไม่ได้');return false;}
+  if(!S.canWrite){toast('บัญชีนี้ดูข้อมูลได้อย่างเดียว');return false;}
+  return true;
+}
+function run(p,okMsg){
+  return p.then(function(){if(okMsg)toast(okMsg);return true;}).catch(function(e){toast(errText(e));return false;});
+}
+
+/* ---------- form field helpers ---------- */
+function field(label,input,hint){
+  return el('div',{class:'f'},el('label',{for:input.id,text:label}),input,hint?el('span',{class:'hint',text:hint}):null);
+}
+function inp(id,type,val,extra){
+  var o={id:id,type:type,value:val==null?'':val};
+  if(type==='number'){o.inputmode='decimal';o.step='any';o.min='0';}
+  if(extra)for(var k in extra)o[k]=extra[k];
+  return el('input',o);
+}
+function v(id){var e=document.getElementById(id);return e?e.value:'';}
+
+/* ---------- views ---------- */
+function render(){
+  renderTabs();renderMonthbar();
+  var app=document.getElementById('app');
+  var kids=[];
+  if(S.noDb)kids.push(el('div',{class:'banner',text:'ยังบันทึกข้อมูลในมุมมองนี้ไม่ได้ ลองเปิดหน้านี้ใน Claude ด้วยบัญชีของคุณ'}));
+  else if(S.slow)kids.push(el('div',{class:'banner',text:'ยังเชื่อมต่อฐานข้อมูลไม่ได้ ข้อมูลที่เห็นอาจไม่ใช่ล่าสุด'}));
+  if(S.tab==='home')kids.push(viewHome());
+  else if(S.tab==='bills')kids.push(viewBills());
+  else if(S.tab==='expenses')kids.push(viewExpenses());
+  else kids.push(viewSetup());
+  app.replaceChildren.apply(app,kids);
+}
+function renderTabs(){
+  var box=document.getElementById('tabs');
+  box.replaceChildren.apply(box,TABS.map(function(t){
+    var b=el('button',{type:'button',onclick:function(){go(t.id);}});
+    if(S.tab===t.id)b.setAttribute('aria-current','page');
+    var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.innerHTML=t.icon;
+    b.append(svg,document.createTextNode(t.label));
+    return b;
+  }));
+}
+function renderMonthbar(){
+  var bar=document.getElementById('monthbar');
+  if(S.tab==='setup'){bar.replaceChildren(el('h1',{text:'ห้องและการตั้งค่า'}));return;}
+  var kids=[
+    el('button',{class:'iconbtn',type:'button','aria-label':'เดือนก่อนหน้า',text:'‹',onclick:function(){S.month=shiftMonth(S.month,-1);render();}}),
+    el('h1',{text:monthLabel(S.month)}),
+    el('button',{class:'iconbtn',type:'button','aria-label':'เดือนถัดไป',text:'›',onclick:function(){S.month=shiftMonth(S.month,1);render();}})
+  ];
+  if(S.month!==curMonth())kids.splice(2,0,el('button',{class:'pill',type:'button',text:'เดือนนี้',onclick:function(){S.month=curMonth();render();}}));
+  bar.replaceChildren.apply(bar,kids);
+}
+function go(t){S.tab=t;try{history.replaceState(null,'','#'+t);}catch(e){} window.scrollTo(0,0);render();}
+
+function monthBills(){
+  return activeRooms().map(function(r){return {room:r,bill:S.bills[billId(r.id,S.month)]};});
+}
+function monthTotals(){
+  var paid=0,due=0;
+  Object.keys(S.bills).forEach(function(id){
+    var b=S.bills[id];if(b.month!==S.month)return;
+    var t=calc(b).total;if(b.paid)paid+=t;else due+=t;
+  });
+  var exp=0;
+  S.expenses.forEach(function(x){if((x.date||'').slice(0,7)===S.month)exp+=num(x.amount);});
+  return {paid:round2(paid),due:round2(due),exp:round2(exp),net:round2(paid-exp)};
+}
+
+function emptyRooms(){
+  return el('div',{class:'card empty'},
+    el('h2',{text:'เริ่มจากเพิ่มห้องแรก',style:'margin:0'}),
+    el('p',{text:'บันทึกชื่อห้อง ผู้เช่า และค่าเช่า แล้วจึงออกบิลรายเดือนและพิมพ์ใบเก็บเงินได้'}),
+    el('div',{class:'btnrow',style:'width:100%'},
+      el('button',{class:'btn',type:'button',text:'เพิ่มห้อง',onclick:function(){openRoom(null);}}),
+      el('button',{class:'btn ghost',type:'button',text:'ใส่ข้อมูลตัวอย่าง',onclick:seedExamples})));
+}
+
+function viewHome(){
+  var box=el('div',{style:'display:contents'});
+  if(!S.rooms.length){box.append(emptyRooms());return box;}
+  var T=monthTotals();
+  box.append(el('section',{class:'card hero'},
+    el('div',{class:'net'},
+      el('span',{class:'lbl',text:'คงเหลือสุทธิเดือนนี้ (เก็บแล้ว − รายจ่าย)'}),
+      el('span',{class:'big'+(T.net<0?' neg':''),text:(T.net<0?'−':'')+baht(Math.abs(T.net))})),
+    el('div',{class:'trio'},
+      el('div',null,el('div',{class:'lbl',text:'เก็บแล้ว'}),el('div',{class:'val',text:baht(T.paid)})),
+      el('div',null,el('div',{class:'lbl',text:'ค้างชำระ'}),el('div',{class:'val',text:baht(T.due)})),
+      el('div',null,el('div',{class:'lbl',text:'รายจ่าย'}),el('div',{class:'val',text:baht(T.exp)})))));
+  var rows=monthBills().map(function(x){
+    var st=billStatus(x.bill);
+    return el('button',{class:'row',type:'button',onclick:function(){S.tab='bills';render();openBill(x.room);}},
+      el('span',{class:'main'},el('span',{class:'t',text:'ห้อง '+x.room.name}),el('br'),el('span',{class:'s',text:x.room.tenant||'ไม่ระบุผู้เช่า'})),
+      el('span',{class:'side'},
+        el('span',{class:'amt',text:x.bill?baht(calc(x.bill).total):baht(x.room.rent)}),
+        el('span',{class:'chip '+st.cls,text:st.label})));
+  });
+  box.append(el('section',null,el('h2',{text:'สถานะค่าห้อง'}),
+    rows.length?el('div',{class:'list'},rows):el('div',{class:'card muted',text:'ยังไม่มีห้องที่มีผู้เช่า'})));
+  var byRoom={};
+  S.expenses.forEach(function(x){var k=x.roomId||'common';byRoom[k]=(byRoom[k]||0)+num(x.amount);});
+  var ids=Object.keys(byRoom).sort(function(a,b){return byRoom[b]-byRoom[a];});
+  box.append(el('section',null,el('h2',{text:'ซ่อม/ตกแต่งสะสมรายห้อง'}),
+    ids.length?el('div',{class:'list'},ids.map(function(id){
+      return el('button',{class:'row',type:'button',onclick:function(){S.roomFilter=id;S.scope='all';go('expenses');}},
+        el('span',{class:'main'},el('span',{class:'t',text:id==='common'?'ส่วนกลาง':'ห้อง '+roomName(id)})),
+        el('span',{class:'amt',text:baht(round2(byRoom[id]))}));
+    })):el('div',{class:'card muted',text:'ยังไม่มีรายจ่ายที่บันทึกไว้'})));
+  return box;
+}
+
+function viewBills(){
+  var box=el('div',{style:'display:contents'});
+  if(!S.rooms.length){box.append(emptyRooms());return box;}
+  var list=monthBills();
+  if(!list.length){box.append(el('div',{class:'card muted',text:'ยังไม่มีห้องที่มีผู้เช่า เพิ่มหรือเปิดสถานะห้องได้ที่แท็บ ห้อง/ตั้งค่า'}));return box;}
+  var rows=list.map(function(x){
+    var st=billStatus(x.bill);
+    var side=el('span',{class:'side'},
+      el('span',{class:'amt',text:x.bill?baht(calc(x.bill).total):'—'}),
+      el('span',{class:'chip '+st.cls,text:st.label}));
+    var main=el('button',{class:'row',type:'button',style:'flex:1; border-top:0; min-width:0',onclick:function(){openBill(x.room);}},
+      el('span',{class:'main'},el('span',{class:'t',text:'ห้อง '+x.room.name}),el('br'),
+        el('span',{class:'s',text:x.bill?(x.bill.paid?'ชำระ '+dateTH(x.bill.paidDate):'ครบกำหนด '+dateTH(x.bill.dueDate)):(x.room.tenant||'แตะเพื่อออกบิล')})),
+      side);
+    var acts=[];
+    if(x.bill&&!x.bill.paid)acts.push(el('button',{class:'btn small',type:'button',text:'รับชำระ',onclick:function(){markPaid(x.room);}}));
+    if(x.bill)acts.push(el('button',{class:'btn small ghost',type:'button',text:'ใบเก็บเงิน',onclick:function(){showInvoices([x]);}}));
+    return el('div',{style:'border-top:1px solid var(--line)',class:'billrow'},main,
+      acts.length?el('div',{class:'btnrow',style:'padding:0 14px 12px'},acts):null);
+  });
+  var listEl=el('div',{class:'list'},rows);
+  listEl.firstChild.style.borderTop='0';
+  box.append(listEl);
+  box.append(el('button',{class:'btn ghost',type:'button',text:'ดาวน์โหลด Excel (สรุปเดือนนี้ + ทุกเดือน + รายจ่าย)',onclick:exportExcel}));
+  var withBill=list.filter(function(x){return x.bill;});
+  if(withBill.length>1)box.append(el('button',{class:'btn',type:'button',text:'ใบเก็บเงินทุกห้อง ('+withBill.length+') เป็น PDF เดียว',onclick:function(){showInvoices(withBill);}}));
+  return box;
+}
+
+function viewExpenses(){
+  var box=el('div',{style:'display:contents'});
+  var list=S.expenses.slice();
+  if(S.scope==='month')list=list.filter(function(x){return (x.date||'').slice(0,7)===S.month;});
+  if(S.roomFilter!=='all')list=list.filter(function(x){return (x.roomId||'common')===S.roomFilter;});
+  list.sort(function(a,b){return (b.date||'').localeCompare(a.date||'');});
+  var total=list.reduce(function(s,x){return s+num(x.amount);},0);
+  var sel=el('select',{id:'ex-room','aria-label':'กรองตามห้อง',onchange:function(e){S.roomFilter=e.target.value;render();}},
+    el('option',{value:'all',text:'ทุกห้อง',selected:S.roomFilter==='all'}),
+    el('option',{value:'common',text:'ส่วนกลาง',selected:S.roomFilter==='common'}),
+    S.rooms.map(function(r){return el('option',{value:r.id,text:'ห้อง '+r.name,selected:S.roomFilter===r.id});}));
+  sel.className='pill';
+  box.append(el('button',{class:'btn',type:'button',text:'+ เพิ่มรายจ่าย',onclick:function(){openExpense(null);}}));
+  box.append(el('div',{class:'chips'},
+    el('button',{class:'pill',type:'button','aria-pressed':S.scope==='month'?'true':'false',text:'เดือนนี้',onclick:function(){S.scope='month';render();}}),
+    el('button',{class:'pill',type:'button','aria-pressed':S.scope==='all'?'true':'false',text:'ทั้งหมด',onclick:function(){S.scope='all';render();}}),
+    sel));
+  box.append(el('div',{class:'card net'},
+    el('span',{class:'lbl',text:'รวมรายจ่าย'+(S.roomFilter!=='all'?' ('+(S.roomFilter==='common'?'ส่วนกลาง':'ห้อง '+roomName(S.roomFilter))+')':'')+' · '+list.length+' รายการ'}),
+    el('span',{class:'big',text:baht(round2(total))})));
+  if(!list.length)box.append(el('div',{class:'card muted',text:'ยังไม่มีรายจ่ายในช่วงที่เลือก'}));
+  else box.append(el('div',{class:'list'},list.map(function(x){
+    return el('button',{class:'row',type:'button',onclick:function(){openExpense(x);}},
+      el('span',{class:'main'},el('span',{class:'t',text:x.desc||x.category||'รายจ่าย'}),el('br'),
+        el('span',{class:'s',text:(x.roomId==='common'||!x.roomId?'ส่วนกลาง':'ห้อง '+roomName(x.roomId))+' · '+(x.category||'')+' · '+dateTH(x.date)})),
+      el('span',{class:'amt',text:baht(num(x.amount))}));
+  })));
+  return box;
+}
+
+function viewSetup(){
+  var box=el('div',{style:'display:contents'});
+  var p=S.profile;
+  box.append(el('section',null,
+    el('div',{style:'display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px'},
+      el('h2',{text:'ห้องทั้งหมด',style:'margin:0'}),
+      el('button',{class:'btn small',type:'button',text:'+ เพิ่มห้อง',onclick:function(){openRoom(null);}})),
+    S.rooms.length?el('div',{class:'list'},S.rooms.map(function(r){
+      return el('button',{class:'row',type:'button',onclick:function(){openRoom(r);}},
+        el('span',{class:'main'},el('span',{class:'t',text:'ห้อง '+r.name}),el('br'),
+          el('span',{class:'s',text:r.active===false?'ว่าง':(r.tenant||'ไม่ระบุผู้เช่า')})),
+        el('span',{class:'side'},el('span',{class:'amt',text:baht(num(r.rent))}),r.active===false?el('span',{class:'chip',text:'ว่าง'}):null));
+    })):el('div',{class:'card muted',text:'ยังไม่มีห้อง'})));
+  box.append(el('section',null,
+    el('div',{style:'display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px'},
+      el('h2',{text:'ข้อมูลบนใบเก็บเงิน',style:'margin:0'}),
+      el('button',{class:'btn small ghost',type:'button',text:'แก้ไข',onclick:openProfile})),
+    el('div',{class:'card'},el('dl',{class:'kv',style:'margin:0'},
+      el('dt',{text:'ผู้ให้เช่า'}),el('dd',{text:p.name||'ยังไม่ได้ตั้งค่า'}),
+      el('dt',{text:'ที่อยู่'}),el('dd',{text:p.address||'-'}),
+      el('dt',{text:'โทร'}),el('dd',{text:p.phone||'-'}),
+      el('dt',{text:'บัญชีรับเงิน'}),el('dd',{text:p.bank||'-',style:'white-space:pre-line'}),
+      el('dt',{text:'ค่าไฟ/หน่วย'}),el('dd',{text:'฿'+nf0.format(p.rateElec!=null?p.rateElec:8)}),
+      el('dt',{text:'ค่าน้ำ/หน่วย'}),el('dd',{text:'฿'+nf0.format(p.rateWater!=null?p.rateWater:18)}),
+      el('dt',{text:'ครบกำหนด'}),el('dd',{text:'วันที่ '+(p.dueDay||5)+' ของเดือน'})))));
+  return box;
+}
+
+/* ---------- sheets: room ---------- */
+function openRoom(room){
+  var f=el('form',{class:'form',onsubmit:function(e){e.preventDefault();saveRoom(room);}},
+    field('ชื่อ/เลขห้อง',inp('r-name','text',room?room.name:'',{required:true,maxlength:'40',placeholder:'เช่น 101'})),
+    field('ชื่อผู้เช่า',inp('r-tenant','text',room?room.tenant:'',{maxlength:'80'})),
+    field('เบอร์โทรผู้เช่า',inp('r-phone','tel',room?room.phone:'',{maxlength:'30'})),
+    field('ค่าเช่าต่อเดือน (บาท)',inp('r-rent','number',room?room.rent:'')),
+    el('label',{class:'check'},el('input',{id:'r-active',type:'checkbox',checked:room?room.active!==false:true}),'มีผู้เช่าอยู่ (ออกบิลรายเดือน)'),
+    el('div',{class:'btnrow'},
+      room?el('button',{class:'btn danger',type:'button',text:'ลบห้อง',onclick:function(){
+        confirmSheet('ลบห้อง '+room.name+'?','บิลและรายจ่ายของห้องนี้จะยังอยู่ในระบบ แต่จะไม่ผูกกับห้องแล้ว ลบแล้วเอากลับไม่ได้','ลบห้อง',function(){
+          if(guardWrite())run(S.db.doc('rooms/'+room.id).delete(),'ลบห้องแล้ว');});}}):null,
+      el('button',{class:'btn',type:'submit',text:'บันทึก'})));
+  openSheet(room?'แก้ไขห้อง':'เพิ่มห้อง',f);
+}
+function saveRoom(room){
+  if(!guardWrite())return;
+  var name=v('r-name').trim();if(!name){toast('กรุณาใส่ชื่อห้อง');return;}
+  var data={name:name,tenant:v('r-tenant').trim(),phone:v('r-phone').trim(),rent:num(v('r-rent')),active:document.getElementById('r-active').checked};
+  var ref=room?S.db.doc('rooms/'+room.id):S.db.collection('rooms').doc();
+  run(ref.set(data),'บันทึกห้องแล้ว').then(function(ok){if(ok)closeSheet();});
+}
+function seedExamples(){
+  if(!guardWrite())return;
+  var rs=[{name:'101 (ตัวอย่าง)',tenant:'คุณสมชาย (ตัวอย่าง)',phone:'',rent:4500,active:true},{name:'102 (ตัวอย่าง)',tenant:'คุณสมหญิง (ตัวอย่าง)',phone:'',rent:5000,active:true}];
+  rs.reduce(function(p,r){return p.then(function(){return S.db.collection('rooms').doc().set(r);});},Promise.resolve())
+    .then(function(){toast('เพิ่มห้องตัวอย่างแล้ว ลบได้ที่แท็บ ห้อง/ตั้งค่า');}).catch(function(e){toast(errText(e));});
+}
+
+/* ---------- sheets: profile ---------- */
+function openProfile(){
+  var p=S.profile;
+  var f=el('form',{class:'form',onsubmit:function(e){e.preventDefault();saveProfile();}},
+    field('ชื่อผู้ให้เช่า / ชื่อกิจการ',inp('p-name','text',p.name,{maxlength:'100'})),
+    field('ที่อยู่',el('textarea',{id:'p-address',maxlength:'300',value:p.address||''})),
+    field('เบอร์โทร',inp('p-phone','tel',p.phone,{maxlength:'30'})),
+    field('ช่องทางรับเงิน',el('textarea',{id:'p-bank',maxlength:'400',placeholder:'ธนาคาร เลขที่บัญชี ชื่อบัญชี หรือพร้อมเพย์',value:p.bank||''})),
+    el('div',{class:'grid3'},
+      field('ค่าไฟ/หน่วย',inp('p-re','number',p.rateElec!=null?p.rateElec:8)),
+      field('ค่าน้ำ/หน่วย',inp('p-rw','number',p.rateWater!=null?p.rateWater:18)),
+      field('ครบกำหนดวันที่',inp('p-due','number',p.dueDay||5,{min:'1',max:'28',step:'1'}))),
+    field('หมายเหตุท้ายใบเก็บเงิน',el('textarea',{id:'p-note',maxlength:'400',value:p.note||''})),
+    el('button',{class:'btn',type:'submit',text:'บันทึก'}));
+  openSheet('ข้อมูลบนใบเก็บเงิน',f);
+}
+function saveProfile(){
+  if(!guardWrite())return;
+  var due=Math.min(28,Math.max(1,Math.round(num(v('p-due'))||5)));
+  var data={name:v('p-name').trim(),address:v('p-address').trim(),phone:v('p-phone').trim(),bank:v('p-bank').trim(),
+    rateElec:num(v('p-re')),rateWater:num(v('p-rw')),dueDay:due,note:v('p-note').trim()};
+  run(S.db.doc('settings/profile').set(data),'บันทึกแล้ว').then(function(ok){if(ok)closeSheet();});
+}
+
+/* ---------- sheets: bill ---------- */
+function billDefaults(room){
+  var ex=S.bills[billId(room.id,S.month)];
+  var prev=S.bills[billId(room.id,shiftMonth(S.month,-1))];
+  var p=S.profile;
+  function pick(a,b,c){return a!=null?a:(b!=null?b:c);}
+  return {
+    rent:pick(ex&&ex.rent,room.rent,0),
+    ePrev:pick(ex&&ex.ePrev,prev&&prev.eCurr,''),eCurr:pick(ex&&ex.eCurr,null,''),eRate:pick(ex&&ex.eRate,p.rateElec,8),
+    wPrev:pick(ex&&ex.wPrev,prev&&prev.wCurr,''),wCurr:pick(ex&&ex.wCurr,null,''),wRate:pick(ex&&ex.wRate,p.rateWater,18),
+    other:pick(ex&&ex.other,null,''),otherNote:pick(ex&&ex.otherNote,null,''),
+    dueDate:pick(ex&&ex.dueDate,null,S.month+'-'+pad(p.dueDay||5)),
+    paid:!!(ex&&ex.paid),paidDate:pick(ex&&ex.paidDate,null,''),exists:!!ex
+  };
+}
+function readBill(){
+  return {rent:num(v('b-rent')),ePrev:optNum(v('b-eprev')),eCurr:optNum(v('b-ecurr')),eRate:num(v('b-erate')),
+    wPrev:optNum(v('b-wprev')),wCurr:optNum(v('b-wcurr')),wRate:num(v('b-wrate')),
+    other:optNum(v('b-other')),otherNote:v('b-onote').trim(),dueDate:v('b-due'),
+    paid:document.getElementById('b-paid').checked,paidDate:v('b-paiddate')};
+}
+function openBill(room){
+  var d=billDefaults(room);
+  var totalEl=el('b',{id:'b-total',text:'฿0'});
+  var eInfo=el('span',{class:'hint',id:'b-einfo'}),wInfo=el('span',{class:'hint',id:'b-winfo'});
+  function refresh(){
+    var k=calc(readBill());
+    totalEl.textContent=baht(k.total);
+    eInfo.textContent=k.hasE?k.eU+' หน่วย = '+baht(k.elec):'ไม่ใส่เลขมิเตอร์ปัจจุบัน = ไม่คิดค่าไฟ';
+    wInfo.textContent=k.hasW?k.wU+' หน่วย = '+baht(k.water):'ไม่ใส่เลขมิเตอร์ปัจจุบัน = ไม่คิดค่าน้ำ';
+  }
+  var paidBox=el('input',{id:'b-paid',type:'checkbox',checked:d.paid,onchange:function(){
+    var pd=document.getElementById('b-paiddate');if(paidBox.checked&&!pd.value)pd.value=todayISO();refresh();}});
+  var f=el('form',{class:'form',oninput:refresh,onsubmit:function(e){e.preventDefault();saveBill(room,false);}},
+    field('ค่าเช่าห้อง (บาท)',inp('b-rent','number',d.rent)),
+    el('div',{class:'group'},el('div',{class:'gt'},el('span',{text:'ค่าไฟฟ้า'})),
+      el('div',{class:'grid3'},field('เลขก่อนหน้า',inp('b-eprev','number',d.ePrev)),field('เลขปัจจุบัน',inp('b-ecurr','number',d.eCurr)),field('บาท/หน่วย',inp('b-erate','number',d.eRate))),eInfo),
+    el('div',{class:'group'},el('div',{class:'gt'},el('span',{text:'ค่าน้ำประปา'})),
+      el('div',{class:'grid3'},field('เลขก่อนหน้า',inp('b-wprev','number',d.wPrev)),field('เลขปัจจุบัน',inp('b-wcurr','number',d.wCurr)),field('บาท/หน่วย',inp('b-wrate','number',d.wRate))),wInfo),
+    el('div',{class:'grid2'},field('ค่าอื่นๆ (บาท)',inp('b-other','number',d.other)),field('รายการค่าอื่นๆ',inp('b-onote','text',d.otherNote,{maxlength:'80',placeholder:'เช่น ค่าส่วนกลาง'}))),
+    field('ครบกำหนดชำระ',inp('b-due','date',d.dueDate)),
+    el('div',{class:'total'},el('span',{text:'รวมทั้งสิ้น'}),totalEl),
+    el('div',{class:'group'},
+      el('label',{class:'check'},paidBox,'ชำระเงินแล้ว'),
+      field('วันที่ชำระ',inp('b-paiddate','date',d.paidDate))),
+    el('div',{class:'btnrow'},
+      el('button',{class:'btn',type:'submit',text:'บันทึก'}),
+      el('button',{class:'btn ghost',type:'button',text:'บันทึกและดูใบเก็บเงิน',onclick:function(){saveBill(room,true);}})),
+    d.exists?el('button',{class:'btn danger',type:'button',text:'ลบบิลเดือนนี้',onclick:function(){
+      confirmSheet('ลบบิลห้อง '+room.name+'?','ลบบิลของ '+monthLabel(S.month)+' แล้วเอากลับไม่ได้','ลบบิล',function(){
+        if(guardWrite())run(S.db.doc('bills/'+billId(room.id,S.month)).delete(),'ลบบิลแล้ว');});}}):null);
+  openSheet('บิลห้อง '+room.name+' · '+monthLabel(S.month),f);
+  refresh();
+}
+function saveBill(room,thenView){
+  if(!guardWrite())return;
+  var data=readBill();
+  if(data.paid&&!data.paidDate)data.paidDate=todayISO();
+  if(!data.paid)data.paidDate='';
+  data.roomId=room.id;data.month=S.month;
+  run(S.db.doc('bills/'+billId(room.id,S.month)).set(data),'บันทึกบิลแล้ว').then(function(ok){
+    if(!ok)return;
+    if(thenView){showInvoices([{room:room,bill:data}]);}else closeSheet();
+  });
+}
+function markPaid(room){
+  if(!guardWrite())return;
+  run(S.db.doc('bills/'+billId(room.id,S.month)).update({paid:true,paidDate:todayISO()}),'บันทึกการรับชำระแล้ว');
+}
+
+/* ---------- sheets: expense ---------- */
+function openExpense(x){
+  var roomOpts=[el('option',{value:'common',text:'ส่วนกลาง / ทั้งอาคาร',selected:x?(x.roomId==='common'||!x.roomId):false})].concat(
+    S.rooms.map(function(r){return el('option',{value:r.id,text:'ห้อง '+r.name,selected:x?x.roomId===r.id:false});}));
+  var defRoom=!x&&S.roomFilter!=='all'?S.roomFilter:null;
+  if(defRoom)roomOpts.forEach(function(o){o.selected=(o.value===defRoom);});
+  var f=el('form',{class:'form',onsubmit:function(e){e.preventDefault();saveExpense(x);}},
+    field('ห้อง',el('select',{id:'x-room'},roomOpts)),
+    el('div',{class:'grid2'},
+      field('ประเภท',el('select',{id:'x-cat'},CATS.map(function(c){return el('option',{value:c,text:c,selected:x?x.category===c:false});}))),
+      field('วันที่',inp('x-date','date',x?x.date:(S.month===curMonth()?todayISO():S.month+'-01'),{required:true}))),
+    field('รายละเอียด',inp('x-desc','text',x?x.desc:'',{maxlength:'120',required:true,placeholder:'เช่น เปลี่ยนก๊อกน้ำ ทาสีผนัง'})),
+    field('จำนวนเงิน (บาท)',inp('x-amt','number',x?x.amount:'',{required:true})),
+    el('div',{class:'btnrow'},
+      x?el('button',{class:'btn danger',type:'button',text:'ลบรายการ',onclick:function(){
+        confirmSheet('ลบรายจ่ายนี้?',(x.desc||'')+' · '+baht(num(x.amount)),'ลบรายการ',function(){
+          if(guardWrite())run(S.db.doc('expenses/'+x.id).delete(),'ลบรายการแล้ว');});}}):null,
+      el('button',{class:'btn',type:'submit',text:'บันทึก'})));
+  openSheet(x?'แก้ไขรายจ่าย':'เพิ่มรายจ่าย',f);
+}
+function saveExpense(x){
+  if(!guardWrite())return;
+  var amt=num(v('x-amt'));
+  if(!(amt>0)){toast('กรุณาใส่จำนวนเงิน');return;}
+  var data={roomId:v('x-room'),category:v('x-cat'),date:v('x-date'),desc:v('x-desc').trim(),amount:amt};
+  var ref=x?S.db.doc('expenses/'+x.id):S.db.collection('expenses').doc();
+  run(ref.set(data),'บันทึกรายจ่ายแล้ว').then(function(ok){if(ok)closeSheet();});
+}
+
+/* ---------- invoice drawing ---------- */
+var fontsP;
+function ensureFonts(){
+  if(!fontsP){
+    fontsP=Promise.all(['400','600','700'].map(function(w){return document.fonts.load(w+' 28px Sarabun','กขค1Aa');})).catch(function(){});
+  }
+  return fontsP;
+}
+function wrapText(g,text,maxW){
+  var lines=[];
+  String(text||'').split('\n').forEach(function(para){
+    var line='';
+    for(var i=0;i<para.length;i++){
+      var t=line+para[i];
+      if(g.measureText(t).width>maxW&&line){
+        var sp=line.lastIndexOf(' ');
+        if(sp>0&&para[i]!==' '){lines.push(line.slice(0,sp));line=line.slice(sp+1)+para[i];}
+        else{lines.push(line);line=para[i]===' '?'':para[i];}
+      }else line=t;
+    }
+    lines.push(line);
+  });
+  return lines;
+}
+async function drawInvoice(room,bill){
+  await ensureFonts();
+  var p=S.profile,W=1240,H=1754,M=90;
+  var INK='#1E1233',MUTE='#6A5F80',ACC='#5B2FA8',LINE='#E4DCF0',SOFT='#F3EDFA',GREEN='#17803F';
+  var c=document.createElement('canvas');c.width=W;c.height=H;
+  var g=c.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,W,H);
+  function f(w,s){return w+' '+s+'px '+FONT;}
+  function t(txt,x,y,font,color,align){g.font=font;g.fillStyle=color;g.textAlign=align||'left';g.textBaseline='alphabetic';g.fillText(txt,x,y);}
+  function block(txt,x,y,maxW,font,color,step,maxLines){
+    g.font=font;var ls=wrapText(g,txt,maxW);if(maxLines)ls=ls.slice(0,maxLines);
+    ls.forEach(function(l,i){t(l,x,y+i*step,font,color);});
+    return y+ls.length*step;
+  }
+  var k=calc(bill);
+  var invNo='INV-'+bill.month.replace('-','')+'-'+room.name;
+  var gr=g.createLinearGradient(0,0,W,170);gr.addColorStop(0,'#2E1566');gr.addColorStop(1,'#6B3FB8');
+  g.fillStyle=gr;g.fillRect(0,0,W,170);
+  g.fillStyle='#C9A24A';g.fillRect(0,170,W,5);
+  t('ใบเก็บเงินค่าเช่า',M,96,f(700,42),'#FFFFFF');
+  t('RENT INVOICE',M,130,f(400,17),'#E8C468');
+  t('เลขที่ '+invNo,W-M,84,f(600,20),'#FFFFFF','right');
+  t('วันที่ออก '+dateTH(todayISO()),W-M,116,f(400,20),'rgba(255,255,255,0.85)','right');
+  var cy=236,colR=660;
+  t('ผู้ให้เช่า',M,cy,f(600,17),MUTE);
+  t(p.name||'(ยังไม่ได้ตั้งชื่อผู้ให้เช่า)',M,cy+36,f(700,26),INK);
+  var ly=block(p.address||'',M,cy+70,480,f(400,19),INK,28,3);
+  if(p.phone)t('โทร '+p.phone,M,ly+2,f(400,19),INK);
+  t('ผู้เช่า',colR,cy,f(600,17),MUTE);
+  t('ห้อง '+room.name,colR,cy+36,f(700,26),INK);
+  var ty=cy+70;
+  if(room.tenant){t(room.tenant,colR,ty,f(400,20),INK);ty+=30;}
+  t('รอบบิล '+monthLabel(bill.month),colR,ty,f(400,20),INK);ty+=30;
+  t('ครบกำหนดชำระ '+dateTH(bill.dueDate),colR,ty,f(600,20),ACC);
+  var th=470;
+  g.fillStyle=SOFT;g.fillRect(M,th,W-2*M,52);
+  t('รายการ',M+24,th+34,f(600,17),MUTE);
+  t('จำนวน',800,th+34,f(600,17),MUTE,'right');
+  t('ราคา/หน่วย',970,th+34,f(600,17),MUTE,'right');
+  t('จำนวนเงิน (บาท)',W-M-24,th+34,f(600,17),MUTE,'right');
+  var rows=[{main:'ค่าเช่าห้อง',sub:'ประจำเดือน '+monthLabel(bill.month),amt:k.rent}];
+  if(k.hasE)rows.push({main:'ค่าไฟฟ้า',sub:'เลขมิเตอร์ '+nf0.format(num(bill.ePrev))+' → '+nf0.format(num(bill.eCurr)),qty:nf0.format(k.eU)+' หน่วย',rate:nf2.format(num(bill.eRate)),amt:k.elec});
+  if(k.hasW)rows.push({main:'ค่าน้ำประปา',sub:'เลขมิเตอร์ '+nf0.format(num(bill.wPrev))+' → '+nf0.format(num(bill.wCurr)),qty:nf0.format(k.wU)+' หน่วย',rate:nf2.format(num(bill.wRate)),amt:k.water});
+  if(k.other)rows.push({main:bill.otherNote||'ค่าอื่นๆ',sub:'',amt:k.other});
+  var y=th+52,RH=76;
+  rows.forEach(function(r){
+    t(r.main,M+24,y+34,f(600,22),INK);
+    if(r.sub)t(r.sub,M+24,y+60,f(400,17),MUTE);
+    if(r.qty)t(r.qty,800,y+42,f(400,20),INK,'right');
+    if(r.rate)t(r.rate,970,y+42,f(400,20),INK,'right');
+    t(nf2.format(r.amt),W-M-24,y+42,f(600,22),INK,'right');
+    g.fillStyle=LINE;g.fillRect(M,y+RH,W-2*M,1.5);
+    y+=RH;
+  });
+  y+=30;
+  g.fillStyle=SOFT;g.fillRect(680,y,W-M-680,92);
+  t('รวมทั้งสิ้น',704,y+56,f(600,22),INK);
+  t('฿'+nf2.format(k.total),W-M-24,y+62,f(700,38),ACC,'right');
+  t('จำนวนเงินตัวอักษร',M,y+26,f(400,16),MUTE);
+  block('('+bahtText(k.total)+')',M,y+58,540,f(600,21),INK,30,3);
+  if(bill.paid){
+    g.save();g.translate(W-M-170,y+190);g.rotate(-0.12);
+    g.strokeStyle=GREEN;g.lineWidth=4;
+    if(g.roundRect){g.beginPath();g.roundRect(-120,-44,240,88,10);g.stroke();}else g.strokeRect(-120,-44,240,88);
+    t('ชำระแล้ว',0,8,f(700,40),GREEN,'center');
+    t(dateTH(bill.paidDate),0,34,f(600,17),GREEN,'center');
+    g.restore();
+  }
+  y+=150;
+  t('ช่องทางชำระเงิน',M,y,f(700,22),INK);
+  y=block(p.bank||'(ยังไม่ได้ใส่ข้อมูลบัญชีรับเงิน ตั้งค่าได้ที่แท็บ ห้อง/ตั้งค่า)',M,y+36,560,f(400,20),INK,30,5);
+  if(p.note){
+    y+=26;
+    t('หมายเหตุ',M,y,f(700,19),INK);
+    block(p.note,M,y+30,W-2*M,f(400,18),MUTE,27,5);
+  }
+  var sy=H-150;
+  g.fillStyle=MUTE;
+  g.fillRect(M,sy,300,1.5);g.fillRect(W-M-300,sy,300,1.5);
+  t('ผู้รับเงิน',M+150,sy+34,f(400,18),MUTE,'center');
+  t('ผู้ชำระเงิน',W-M-150,sy+34,f(400,18),MUTE,'center');
+  return c;
+}
+
+async function canvasesToPdf(canvases){
+  var enc=new TextEncoder(),parts=[],off=0,offs=[];
+  function push(x){var b=typeof x==='string'?enc.encode(x):x;parts.push(b);off+=b.length;}
+  var jpegs=[];
+  for(var i=0;i<canvases.length;i++){
+    var blob=await new Promise(function(res){canvases[i].toBlob(res,'image/jpeg',0.92);});
+    jpegs.push(new Uint8Array(await blob.arrayBuffer()));
+  }
+  var n=canvases.length;
+  function begin(id){offs[id]=off;push(id+' 0 obj\n');}
+  function end(){push('\nendobj\n');}
+  push('%PDF-1.4\n');
+  begin(1);push('<< /Type /Catalog /Pages 2 0 R >>');end();
+  var kids=canvases.map(function(_,i){return (3+3*i)+' 0 R';}).join(' ');
+  begin(2);push('<< /Type /Pages /Kids ['+kids+'] /Count '+n+' >>');end();
+  canvases.forEach(function(c,i){
+    var pg=3+3*i,im=pg+1,ct=pg+2;
+    begin(pg);push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 '+im+' 0 R >> >> /Contents '+ct+' 0 R >>');end();
+    begin(im);push('<< /Type /XObject /Subtype /Image /Width '+c.width+' /Height '+c.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpegs[i].length+' >>\nstream\n');push(jpegs[i]);push('\nendstream');end();
+    var cs='q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';
+    begin(ct);push('<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream');end();
+  });
+  var total=3+3*n,xo=off;
+  push('xref\n0 '+total+'\n');push('0000000000 65535 f \n');
+  for(var j=1;j<total;j++)push(String(offs[j]).padStart(10,'0')+' 00000 n \n');
+  push('trailer\n<< /Size '+total+' /Root 1 0 R >>\nstartxref\n'+xo+'\n%%EOF\n');
+  return new Blob(parts,{type:'application/pdf'});
+}
+
+async function showInvoices(items){
+  var body=el('div',{class:'form'},el('p',{class:'muted',text:'กำลังสร้างใบเก็บเงิน…',style:'margin:0'}));
+  openSheet(items.length>1?'ใบเก็บเงินทุกห้อง · '+monthLabel(S.month):'ใบเก็บเงิน ห้อง '+items[0].room.name,body);
+  try{
+    var canvases=[];
+    for(var i=0;i<items.length;i++)canvases.push(await drawInvoice(items[i].room,items[i].bill));
+    var fname=items.length>1?'ใบเก็บเงิน_ทุกห้อง_'+S.month+'.pdf':'ใบเก็บเงิน_ห้อง'+items[0].room.name.replace(/[\\\/:*?"<>|]/g,'')+'_'+S.month+'.pdf';
+    var dlBtn=el('button',{class:'btn',type:'button',text:'ดาวน์โหลด PDF',onclick:function(){downloadPdf(canvases,fname);}});
+    var imgs=canvases.map(function(cv,i){
+      cv.className='invoice';cv.setAttribute('role','img');cv.setAttribute('aria-label','ตัวอย่างใบเก็บเงิน ห้อง '+items[i].room.name);
+      return cv;
+    });
+    body.replaceChildren(dlBtn,el('p',{class:'muted',style:'margin:0; font-size:14px',text:'ไฟล์ PDF ขนาด A4 พร้อมพิมพ์ ตรวจสอบตัวอย่างด้านล่างก่อนดาวน์โหลด'}),imgs);
+  }catch(e){
+    body.replaceChildren(el('p',{class:'banner',text:'สร้างใบเก็บเงินไม่สำเร็จ ลองใหม่อีกครั้ง'}));
+  }
+}
+async function downloadPdf(canvases,fname){
+  var dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;
+  if(!dl){toast('มุมมองนี้ดาวน์โหลดไฟล์ไม่ได้ ลองเปิดหน้านี้ใน Claude');return;}
+  try{
+    var blob=await canvasesToPdf(canvases);
+    await dl.save({filename:fname,data:blob});
+    toast('บันทึกไฟล์ PDF แล้ว');
+  }catch(e){
+    if(e&&e.code==='declined')return;
+    if(e&&e.code==='host_unavailable'){toast('แอปนี้บันทึกไฟล์ไม่ได้ ลองเปิดในเบราว์เซอร์หรือคอมพิวเตอร์');return;}
+    toast('บันทึกไฟล์ไม่สำเร็จ ลองใหม่อีกครั้ง');
+  }
+}
+
+/* ---------- Excel export ---------- */
+var XL_FONT='Tahoma';
+function xlBorder(){var l={style:'thin',color:{argb:'FFE4DCF0'}};return {top:l,left:l,bottom:l,right:l};}
+function xlFill(rgb){return {type:'pattern',pattern:'solid',fgColor:{argb:'FF'+rgb}};}
+/* One styled sheet: title, subtitle, blue header, zebra body, optional totals row. */
+function xlSheet(wb,o){
+  var ws=wb.addWorksheet(o.name.slice(0,31),{
+    views:[{state:'frozen',ySplit:4,showGridLines:false}],
+    pageSetup:{orientation:'landscape',paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0}});
+  var n=o.headers.length;
+  ws.columns=o.widths.map(function(w){return {width:w};});
+  ws.mergeCells(1,1,1,n);
+  var t=ws.getCell(1,1);t.value=o.title;t.font={name:XL_FONT,size:16,bold:true,color:{argb:'FF5B2FA8'}};t.alignment={vertical:'middle'};
+  ws.getRow(1).height=30;
+  ws.mergeCells(2,1,2,n);
+  var st=ws.getCell(2,1);st.value=o.subtitle;st.font={name:XL_FONT,size:10,color:{argb:'FF6A5F80'}};
+  ws.getRow(3).height=6;
+  var hr=ws.getRow(4);hr.height=30;
+  o.headers.forEach(function(h,i){
+    var c=hr.getCell(i+1);c.value=h;c.fill=xlFill('4A2392');
+    c.font={name:XL_FONT,size:10.5,bold:true,color:{argb:'FFF0CF7A'}};
+    c.alignment={vertical:'middle',horizontal:'center',wrapText:true};c.border=xlBorder();
+  });
+  var sums={};
+  (o.totals||[]).forEach(function(ci){sums[ci]=0;});
+  o.rows.forEach(function(vals,ri){
+    var rn=5+ri,row=ws.getRow(rn);row.height=22;
+    vals.forEach(function(val,i){
+      var ci=i+1,c=row.getCell(ci),v=val;
+      if(val&&typeof val==='object'&&val.fn){v={formula:val.fn(rn),result:val.result};val=val.result;}
+      c.value=v;
+      c.font={name:XL_FONT,size:10.5,color:{argb:'FF1E1233'}};
+      c.border=xlBorder();
+      c.alignment={vertical:'middle',horizontal:typeof val==='number'?'right':((o.center||[]).indexOf(ci)>=0?'center':'left')};
+      if(ri%2===1)c.fill=xlFill('F8F4FD');
+      if(typeof val==='number'){
+        if((o.money||[]).indexOf(ci)>=0)c.numFmt='#,##0.00';
+        else if((o.ints||[]).indexOf(ci)>=0)c.numFmt='#,##0';
+      }
+      if(sums[ci]!==undefined&&typeof val==='number')sums[ci]+=val;
+      if(ci===o.statusCol){
+        var col={'ชำระแล้ว':['DDF3E5','17803F'],'เกินกำหนด':['FBE0DE','BC2F2F'],'รอชำระ':['FDE4D3','A3480F']}[val];
+        if(col){c.fill=xlFill(col[0]);c.font={name:XL_FONT,size:10.5,bold:true,color:{argb:'FF'+col[1]}};c.alignment={vertical:'middle',horizontal:'center'};}
+      }
+    });
+  });
+  var next=5+o.rows.length;
+  if(o.rows.length&&o.totals&&o.totals.length){
+    var tr=ws.getRow(next);tr.height=26;
+    for(var ci=1;ci<=n;ci++){
+      var c=tr.getCell(ci);c.fill=xlFill('F6ECD2');c.border=xlBorder();
+      c.font={name:XL_FONT,size:11,bold:true,color:{argb:'FF1E1233'}};
+      c.alignment={vertical:'middle',horizontal:'right'};
+      if(ci===1){c.value='รวม';c.alignment={vertical:'middle',horizontal:'left'};}
+      if(o.totals.indexOf(ci)>=0){
+        var L=ws.getColumn(ci).letter;
+        c.value={formula:'SUM('+L+'5:'+L+(next-1)+')',result:round2(sums[ci])};
+        c.numFmt='#,##0.00';
+      }
+    }
+    next++;
+  }
+  return {ws:ws,next:next,n:n};
+}
+function xlStatusText(b){return billStatus(b).label;}
+async function exportExcel(){
+  var E=window.ExcelJS;
+  if(!E){toast('โหลดตัวสร้างไฟล์ Excel ไม่สำเร็จ ลองรีเฟรชหน้า');return;}
+  var dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;
+  if(!dl){toast('มุมมองนี้ดาวน์โหลดไฟล์ไม่ได้ ลองเปิดหน้านี้ใน Claude');return;}
+  try{
+    var wb=new E.Workbook();wb.creator='บัญชีห้องเช่า';
+    var issued='ออกเมื่อ '+dateTH(todayISO());
+    /* 1: selected month, one row per room with each cost item */
+    var rows1=[];
+    monthBills().forEach(function(x){
+      if(!x.bill)return;
+      var k=calc(x.bill);
+      rows1.push([x.room.name,x.room.tenant||'',k.rent,k.elec,k.eU,k.water,k.wU,k.other,x.bill.otherNote||'',
+        {fn:function(r){return 'C'+r+'+D'+r+'+F'+r+'+H'+r;},result:k.total},
+        xlStatusText(x.bill),dateTH(x.bill.dueDate),x.bill.paid?dateTH(x.bill.paidDate):'-']);
+    });
+    var s1=xlSheet(wb,{name:'สรุป '+S.month,title:'สรุปค่าห้อง '+monthLabel(S.month),subtitle:issued,
+      headers:['ห้อง','ผู้เช่า','ค่าเช่า','ค่าไฟ','หน่วยไฟ','ค่าน้ำ','หน่วยน้ำ','ค่าอื่นๆ','รายการค่าอื่นๆ','รวมที่ต้องจ่าย','สถานะ','ครบกำหนด','วันที่ชำระ'],
+      widths:[14,22,13,13,10,13,10,13,22,17,13,15,15],rows:rows1,money:[3,4,6,8,10],ints:[5,7],center:[11,12,13],
+      totals:[3,4,6,8,10],statusCol:11});
+    if(rows1.length){
+      var T=monthTotals(),ws=s1.ws,r=s1.next+1;
+      var items=[['เก็บแล้ว',T.paid,false],['ค้างชำระ',T.due,false],['รายจ่ายซ่อม/ตกแต่งเดือนนี้',T.exp,false],['คงเหลือสุทธิ (เก็บแล้ว − รายจ่าย)',T.net,true]];
+      items.forEach(function(it,i){
+        var rn=r+i;ws.mergeCells(rn,1,rn,9);
+        var lc=ws.getCell(rn,1),vc=ws.getCell(rn,10);
+        lc.value=it[0];vc.value=it[2]?{formula:'J'+(r)+'-J'+(r+2),result:it[1]}:it[1];vc.numFmt='#,##0.00';
+        var big=it[2];
+        [lc,vc].forEach(function(c){c.font={name:XL_FONT,size:big?12:10.5,bold:big,color:{argb:'FF1E1233'}};c.border=xlBorder();c.alignment={vertical:'middle',horizontal:c===vc?'right':'left'};if(big)c.fill=xlFill('F6ECD2');});
+        ws.getRow(rn).height=big?28:22;
+      });
+    }
+    /* 2: every bill, every month */
+    var all=Object.keys(S.bills).map(function(id){return S.bills[id];}).sort(function(a,b){
+      return b.month.localeCompare(a.month)||String(roomName(a.roomId)).localeCompare(String(roomName(b.roomId)),'th',{numeric:true});});
+    var rows2=all.map(function(b){
+      var k=calc(b),rm=roomById(b.roomId);
+      return [monthLabel(b.month),roomName(b.roomId),rm?rm.tenant||'':'',k.rent,k.elec,k.eU,k.water,k.wU,k.other,b.otherNote||'',
+        {fn:function(r){return 'D'+r+'+E'+r+'+G'+r+'+I'+r;},result:k.total},xlStatusText(b),dateTH(b.dueDate),b.paid?dateTH(b.paidDate):'-'];
+    });
+    xlSheet(wb,{name:'บิลทั้งหมด',title:'บิลค่าห้องทุกเดือน',subtitle:issued,
+      headers:['เดือน','ห้อง','ผู้เช่า','ค่าเช่า','ค่าไฟ','หน่วยไฟ','ค่าน้ำ','หน่วยน้ำ','ค่าอื่นๆ','รายการค่าอื่นๆ','รวมที่ต้องจ่าย','สถานะ','ครบกำหนด','วันที่ชำระ'],
+      widths:[20,14,22,13,13,10,13,10,13,22,17,13,15,15],rows:rows2,money:[4,5,7,9,11],ints:[6,8],center:[12,13,14],
+      totals:[4,5,7,9,11],statusCol:12});
+    /* 3: repair and decoration spending */
+    var ex=S.expenses.slice().sort(function(a,b){return (b.date||'').localeCompare(a.date||'');});
+    xlSheet(wb,{name:'รายจ่ายซ่อม-ตกแต่ง',title:'รายจ่ายซ่อมแซมและตกแต่ง',subtitle:issued,
+      headers:['วันที่','ห้อง','ประเภท','รายละเอียด','จำนวนเงิน (บาท)'],widths:[16,16,18,40,18],
+      rows:ex.map(function(x){return [dateTH(x.date),roomName(x.roomId),x.category||'',x.desc||'',num(x.amount)];}),
+      money:[5],totals:[5]});
+    /* 4: spending total per room */
+    var by={};ex.forEach(function(x){var k=x.roomId||'common';by[k]=(by[k]||0)+num(x.amount);});
+    xlSheet(wb,{name:'รายจ่ายรายห้อง',title:'รายจ่ายซ่อม/ตกแต่งสะสมรายห้อง',subtitle:issued,
+      headers:['ห้อง','รวมรายจ่าย (บาท)'],widths:[24,22],
+      rows:Object.keys(by).sort(function(a,b){return by[b]-by[a];}).map(function(k){return [roomName(k),round2(by[k])];}),
+      money:[2],totals:[2]});
+    var buf=await wb.xlsx.writeBuffer();
+    await dl.save({filename:'บัญชีห้องเช่า_'+S.month+'.xlsx',data:new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})});
+    toast('บันทึกไฟล์ Excel แล้ว');
+  }catch(e){
+    if(e&&e.code==='declined')return;
+    if(e&&e.code==='host_unavailable'){toast('แอปนี้บันทึกไฟล์ไม่ได้ ลองเปิดในเบราว์เซอร์หรือคอมพิวเตอร์');return;}
+    toast('บันทึกไฟล์ไม่สำเร็จ ลองใหม่อีกครั้ง');
+  }
+}
+
+/* ---------- data wiring ---------- */
+var rafId=0;
+function schedule(){if(rafId)return;rafId=requestAnimationFrame(function(){rafId=0;render();});}
+function wire(db){
+  var timer=setTimeout(function(){
+    if(!(S.loaded.rooms&&S.loaded.bills&&S.loaded.expenses&&S.loaded.profile)){S.slow=true;schedule();}
+  },10000);
+  function seen(key,snap){
+    if(!snap.metadata.fromCache){S.loaded[key]=true;}
+    if(S.loaded.rooms&&S.loaded.bills&&S.loaded.expenses&&S.loaded.profile){clearTimeout(timer);S.slow=false;}
+    schedule();
+  }
+  function onErr(){S.slow=true;schedule();}
+  db.collection('rooms').onSnapshot(function(s){
+    S.rooms=s.docs.map(function(d){var o=Object.assign({},d.data());o.id=d.id;return o;})
+      .sort(function(a,b){return String(a.name).localeCompare(String(b.name),'th',{numeric:true});});
+    seen('rooms',s);
+  },onErr);
+  db.collection('bills').onSnapshot(function(s){
+    var m={};s.docs.forEach(function(d){var o=Object.assign({},d.data());o.id=d.id;m[d.id]=o;});
+    S.bills=m;seen('bills',s);
+  },onErr);
+  db.collection('expenses').onSnapshot(function(s){
+    S.expenses=s.docs.map(function(d){var o=Object.assign({},d.data());o.id=d.id;return o;});
+    seen('expenses',s);
+  },onErr);
+  db.doc('settings/profile').onSnapshot(function(s){
+    S.profile=s.exists?Object.assign({},s.data()):{};seen('profile',s);
+  },onErr);
+}
+
+async function init(){
+  var h=(location.hash||'').replace('#','');
+  if(TABS.some(function(t){return t.id===h;}))S.tab=h;
+  window.addEventListener('hashchange',function(){
+    var x=(location.hash||'').replace('#','');
+    if(TABS.some(function(t){return t.id===x;})&&x!==S.tab){S.tab=x;render();}
+  });
+  render();
+  try{
+    var cl=window.claude;
+    var db=cl&&cl.use?await cl.use('db'):null;
+    if(!db){S.noDb=true;render();return;}
+    S.db=db;
+    try{
+      var user=await cl.use('user');
+      if(user&&user.can){var ok=await user.can('data.write');if(ok===false)S.canWrite=false;}
+    }catch(e){}
+    wire(db);
+    render();
+  }catch(e){S.noDb=true;render();}
+}
+init();
+})();
+</script>
+
+</body></html>
